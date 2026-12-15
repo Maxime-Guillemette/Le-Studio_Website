@@ -14,16 +14,6 @@ Site vitrine de **Le Studio**, un studio indépendant de jeux d’aventure basé
 
 Les jeux présentés sont *Les Marées d’ambre*, *Veilleuse*, *Le Dernier Cartographe* et *Sel et Suie*. Leurs visuels sont dessinés en JavaScript sur des éléments `<canvas>`.
 
-## Lancer le site en local
-
-Aucune installation ni compilation n’est nécessaire. Depuis la racine du dépôt, démarrez un serveur HTTP, par exemple avec Python :
-
-```bash
-python3 -m http.server 8000
-```
-
-Puis ouvrez <http://localhost:8000> dans votre navigateur.
-
 ## Technologies
 
 - HTML statique
