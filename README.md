@@ -1,8 +1,8 @@
 # Le Studio — site Web
 <img width="1350" height="606" alt="image" src="https://github.com/user-attachments/assets/ad6d713e-a402-4366-8373-d21d1465074c" />
 
-#
-#Site vitrine de Le Studio, un studio indépendant de jeux d’aventure basé à Montréal. Le site présente son univers, ses jeux et ses nouvelles.
+
+##Site vitrine de Le Studio, un studio indépendant de jeux d’aventure basé à Montréal. Le site présente son univers, ses jeux et ses nouvelles.
 
 ## Pages
 
