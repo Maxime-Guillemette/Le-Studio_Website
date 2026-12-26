@@ -1,37 +1,49 @@
 const jeux=[
-{nom:"Les Marées d’ambre",desc:"Guidez un phare flottant entre des îles qui disparaissent à chaque marée.",ciel:["#0a1730","#8a6a35"],g:3},
-{nom:"Veilleuse",desc:"Une enfant et sa lanterne traversent une forêt qui ne dort jamais.",ciel:["#02050c","#1d3d6b"],g:11},
-{nom:"Le Dernier Cartographe",desc:"Dessinez les montagnes avant que le monde les oublie.",ciel:["#14264a","#c9a14a"],g:23},
-{nom:"Sel et Suie",desc:"Reconstruisez une ville portuaire, un métier à la fois.",ciel:["#000","#5a4526"],g:41}];
+{nom:"Les Marées d’ambre",desc:"Guidez un phare flottant entre des îles qui disparaissent à chaque marée.",image:"https://images.unsplash.com/photo-1464639351491-a172c2aa2911?fm=jpg&q=80&w=1600&auto=format&fit=crop",g:3},
+{nom:"Veilleuse",desc:"Une enfant et sa lanterne traversent une forêt qui ne dort jamais.",image:"https://images.unsplash.com/photo-1476231682828-37e571bc172f?fm=jpg&q=80&w=1600&auto=format&fit=crop",g:11},
+{nom:"Le Dernier Cartographe",desc:"Dessinez les montagnes avant que le monde les oublie.",image:"https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?fm=jpg&q=80&w=1600&auto=format&fit=crop",g:23},
+{nom:"Sel et Suie",desc:"Reconstruisez une ville portuaire, un métier à la fois.",image:"https://images.unsplash.com/photo-1508688461536-1e6a13d74c0e?fm=jpg&q=80&w=1600&auto=format&fit=crop",g:41}];
 const calme=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let mx=0;
+
 function dessine(c,j,t,W,H){
  const w=Math.round(W||c.clientWidth),h=Math.round(H||c.clientHeight);if(!w)return;
  if(c.width!==w||c.height!==h){c.width=w;c.height=h}
  const x=c.getContext("2d");
- if(j.image){j.img||=Object.assign(new Image(),{src:j.image,onload:()=>peindreTout()});const i=j.img;if(i.width){const s=Math.max(w/i.width,h/i.height);x.drawImage(i,(w-i.width*s)/2,(h-i.height*s)/2,i.width*s,i.height*s)}return}
- const d=x.createLinearGradient(0,0,0,h);d.addColorStop(0,j.ciel[0]);d.addColorStop(.75,j.ciel[1]);x.fillStyle=d;x.fillRect(0,0,w,h);
+
+ // 1. Afficher l'image de fond
+ if(j.image){
+  j.img||=Object.assign(new Image(),{crossOrigin:"anonymous",src:j.image,onload:()=>peindre()});
+  const i=j.img;
+  if(i.width){
+   const s=Math.max(w/i.width,h/i.height);
+   x.drawImage(i,(w-i.width*s)/2,(h-i.height*s)/2,i.width*s,i.height*s);
+   // 2. Ajouter un voile sombre pour la lisibilité
+   x.fillStyle="rgba(4,7,14,0.55)";
+   x.fillRect(0,0,w,h);
+  }
+ }
+ 
+ // 3. Dessiner l'effet de particules "lucioles" par-dessus la photo
  let s=j.g;const r=()=>(s=(s*16807)%2147483647)/2147483647;
- for(let i=0;i<90;i++){x.globalAlpha=.3+.4*Math.abs(Math.sin(t/900+i));x.fillStyle="#f0d594";x.fillRect(r()*w,r()*h*.6,1.6,1.6)}
- x.globalAlpha=1;x.shadowColor="#f0d594";x.shadowBlur=60;x.beginPath();x.arc(w*.7+mx*12,h*.3,Math.min(w,h)*.11,0,7);x.fill();x.shadowBlur=0;
- ["#1c2f52","#101f3d","#08101f","#04070e"].forEach((col,n)=>{
-  x.fillStyle=col;x.beginPath();x.moveTo(-60,h);
-  const a=r()*9,base=h*(.52+n*.12),dx=mx*(n+1)*10;
-  for(let p=-60;p<=w+60;p+=8)x.lineTo(p+dx,base+Math.sin(p/(110-n*14)+a)*h*.06+Math.sin(p/37+a*2)*h*.018-(n<2?Math.abs(Math.sin(p/190+a))*h*.14:0));
-  x.lineTo(w+60,h);x.fill();
-  if(n===2)for(let k=0;k<14;k++){const px=r()*w+dx,hh=20+r()*h*.1,py=base+hh*.4;x.beginPath();x.moveTo(px,py-hh);x.lineTo(px+hh*.22,py);x.lineTo(px-hh*.22,py);x.fill()}
- });
- for(let i=0;i<22;i++){const px=(r()*w+t/60*(r()+.2))%w,py=h*(.55+r()*.4)+Math.sin(t/700+i)*9;x.globalAlpha=.7;x.fillStyle="#f0d594";x.beginPath();x.arc(px,py,1.8,0,7);x.fill()}
+ for(let i=0;i<40;i++){
+  const px=(r()*w+t/60*(r()+.2))%w,py=h*(.1+r()*.9)+Math.sin(t/700+i)*12;
+  x.globalAlpha=.4+.6*Math.sin(t/300+i);
+  x.fillStyle="#f0d594";
+  x.beginPath();x.arc(px,py,1.2+r()*1.8,0,7);x.fill();
+ }
  x.globalAlpha=1;
 }
+
 const $=id=>document.getElementById(id);
-function entete(){const h=$("haut");h.classList.toggle("plein",scrollY>40)}
+function entete(){const h=$("haut");if(h)h.classList.toggle("plein",scrollY>40)}
 addEventListener("scroll",entete,{passive:true});entete();
-const menu=$("menu"),ouvre=o=>{menu.classList.toggle("ouvert",o);$("ouvrir").setAttribute("aria-expanded",o)};
-$("ouvrir").onclick=()=>ouvre(true);$("fermer").onclick=()=>ouvre(false);
+const menu=$("menu"),ouvre=o=>{if(menu){menu.classList.toggle("ouvert",o);$("ouvrir").setAttribute("aria-expanded",o)}};
+if($("ouvrir"))$("ouvrir").onclick=()=>ouvre(true);
+if($("fermer"))$("fermer").onclick=()=>ouvre(false);
 addEventListener("keydown",e=>{if(e.key==="Escape")ouvre(false)});
 
-// Galerie : chaque canvas garde une taille fixe, object-fit recadre sans étirer
+// Galerie sur la page Jeux
 const gal=$("galerie");
 if(gal){
  jeux.forEach((j,i)=>{const v=document.createElement("a");v.className="volet"+(i?"":" actif");v.href="jeu.html?id="+i;
@@ -46,15 +58,16 @@ function peindre(){
 const fiche=jeux[new URLSearchParams(location.search).get("id")]||jeux[0];
 if($("affiche")){$("nom").textContent=fiche.nom;$("desc").textContent=fiche.desc;document.title=fiche.nom+" | Le Studio"}
 
+// Carrousel sur la page d'accueil
 const ciel=$("ciel");
 if(ciel){
  const texte=$("texte"),choix=$("choix");let cur=0,minuteur;
- const montre=i=>{cur=i;const j=jeux[i];$("rideau").innerHTML='<div class="wipe"></div>';
-  texte.querySelector("h1").textContent=j.nom;texte.querySelector("p").textContent=j.desc;texte.querySelector("a").href="jeu.html?id="+i;
-  texte.classList.remove("entre");void texte.offsetWidth;texte.classList.add("entre");
-  [...choix.children].forEach((b,n)=>b.setAttribute("aria-current",n===i));
+ const montre=i=>{cur=i;const j=jeux[i];if($("rideau"))$("rideau").innerHTML='<div class="wipe"></div>';
+  if(texte){texte.querySelector("h1").textContent=j.nom;texte.querySelector("p").textContent=j.desc;texte.querySelector("a").href="jeu.html?id="+i;
+  texte.classList.remove("entre");void texte.offsetWidth;texte.classList.add("entre");}
+  if(choix)[...choix.children].forEach((b,n)=>b.setAttribute("aria-current",n===i));
   dessine(ciel,j,0);clearTimeout(minuteur);if(!calme)minuteur=setTimeout(()=>montre((i+1)%jeux.length),7000)};
- jeux.forEach((j,i)=>{const b=document.createElement("button");b.textContent=j.nom;b.onclick=()=>montre(i);choix.append(b)});
+ if(choix)jeux.forEach((j,i)=>{const b=document.createElement("button");b.textContent=j.nom;b.onclick=()=>montre(i);choix.append(b)});
  montre(0);
  const boucle=t=>{if(scrollY<innerHeight)dessine(ciel,jeux[cur],t);requestAnimationFrame(boucle)};
  if(!calme)requestAnimationFrame(boucle);
@@ -62,10 +75,10 @@ if(ciel){
 }
 addEventListener("resize",peindre);peindre();
 const form=$("form");
-if(form)form.onsubmit=e=>{e.preventDefault();$("merci").textContent="Démonstration : reliez ce formulaire à votre service d’infolettre.";form.reset()};
+if(form)form.onsubmit=e=>{e.preventDefault();if($("merci"))$("merci").textContent="Démonstration : reliez ce formulaire à votre service d’infolettre.";form.reset()};
 addEventListener("pointermove",e=>{if(!calme)mx=e.clientX/innerWidth-.5});
 
-// Curseur : flèche dorée, traînée de particules et éclat au clic (souris seulement)
+// Curseur : flèche dorée, traînée de particules et éclat au clic
 if(matchMedia("(pointer: fine)").matches){
  document.documentElement.classList.add("curseur");
  const c=document.createElement("canvas");c.id="trainee";c.setAttribute("aria-hidden","true");document.body.append(c);
